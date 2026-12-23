@@ -146,9 +146,18 @@ player.position.set(0,0.6,0);
 
 // Collectible stars (extruded star shape) + asteroids
 function starMesh(name){
-  const pts=[];for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2,r=i%2?0.34:0.78;pts.push(new BABYLON.Vector3(Math.cos(a)*r,Math.sin(a)*r,0));}
-  const m=BABYLON.MeshBuilder.ExtrudePolygon(name,{shape:pts,depth:0.28},scene);
-  m.material=mat(name+'M',1,0.82,0.25,[0.85,0.6,0.08]); return m;
+  // Star built from a glowing core + 5 cones (no external triangulation lib needed)
+  const root=new BABYLON.TransformNode(name,scene);
+  const m=mat(name+'M',1,0.82,0.25,[0.85,0.6,0.08]);
+  const core=BABYLON.MeshBuilder.CreateSphere(name+'c',{diameter:0.72,segments:14},scene);
+  core.scaling.z=0.45;core.material=m;core.parent=root;
+  for(let i=0;i<5;i++){
+    const a=i/5*Math.PI*2+Math.PI/2;
+    const cone=BABYLON.MeshBuilder.CreateCylinder(name+'p'+i,{diameterTop:0.02,diameterBottom:0.42,height:0.85,tessellation:10},scene);
+    cone.position.set(Math.cos(a)*0.52,Math.sin(a)*0.52,0);
+    cone.rotation.z=a-Math.PI/2;cone.scaling.z=0.5;cone.material=m;cone.parent=root;
+  }
+  return root;
 }
 const items=[];
 function spawn(kind,z){
