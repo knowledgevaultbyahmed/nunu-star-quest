@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>مهمة نُونو إلى النجوم | لعبة ثلاثية الأبعاد مجانية للأطفال — ColorNest</title>
+<meta name="description" content="لعبة مجانية ثلاثية الأبعاد للأطفال من ColorNest: قُد مركبة نُونو، اجمع النجوم الذهبية، وتفادَ الكويكبات. بلا تسجيل وبلا إعلانات.">
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#070b26;color:#fff}
+#game{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.hud{position:fixed;top:0;right:0;left:0;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;pointer-events:none;z-index:5}
+.brand{font-weight:900;font-size:17px;text-shadow:0 2px 12px #0009}
+.brand small{display:block;font-weight:600;font-size:12px;color:#bcd6ff}
+.stats{display:flex;gap:8px;direction:ltr}
+.pill{background:#101a4acc;border:1px solid #ffffff33;border-radius:999px;padding:8px 14px;font-weight:800;font-size:16px;backdrop-filter:blur(6px)}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;z-index:10;padding:18px;background:radial-gradient(700px 420px at 50% 20%,#27408b66,transparent 65%)}
+.card{max-width:560px;width:100%;text-align:center;background:#0d1740e8;border:1px solid #ffffff2e;border-radius:28px;padding:28px 24px;box-shadow:0 30px 80px #000a;backdrop-filter:blur(8px)}
+h1{margin:4px 0 8px;font-size:clamp(30px,7vw,46px);line-height:1.25}
+h1 .gold{color:#ffd166}
+.sub{color:#cfe0ff;font-size:17px;line-height:1.8;margin:0 0 16px}
+.how{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 20px}
+.how span{background:#ffffff14;border:1px solid #ffffff26;border-radius:14px;padding:10px 14px;font-size:15px;font-weight:700}
+.big{display:block;width:100%;border:0;border-radius:18px;padding:17px;font-size:21px;font-weight:900;cursor:pointer;font-family:inherit;background:linear-gradient(145deg,#ffd166,#ff9f43);color:#231400;box-shadow:0 12px 30px #ff9f4355}
+.big:active{transform:scale(.985)}
+.store{display:block;margin-top:14px;color:#8be9d8;font-weight:800;font-size:16px;text-decoration:none;line-height:1.7}
+.store:hover{text-decoration:underline}
+.fine{color:#93a7d8;font-size:13px;margin-top:14px;line-height:1.7}
+.hide{display:none!important}
+#toast{position:fixed;bottom:110px;right:0;left:0;text-align:center;font-size:26px;font-weight:900;text-shadow:0 3px 14px #000;z-index:6;pointer-events:none;opacity:0;transition:opacity .25s}
+#soundBtn{position:fixed;bottom:16px;left:16px;z-index:7;border:1px solid #ffffff33;background:#101a4acc;color:#fff;border-radius:999px;padding:10px 16px;font-family:inherit;font-weight:800;cursor:pointer}
+.pad{position:fixed;bottom:14px;right:14px;z-index:7;display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:6px;direction:ltr}
+.pad button{border:1px solid #ffffff33;background:#101a4ab8;color:#fff;border-radius:16px;font-size:22px;cursor:pointer;backdrop-filter:blur(6px)}
+.pad button:active{background:#ffd166;color:#231400}
+.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}
+@media(min-width:900px){.pad{opacity:.55}.pad:hover{opacity:1}}
+.stars-big{font-size:52px;letter-spacing:8px;margin:6px 0}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div class="hud">
+  <div class="brand">🐙 ColorNest<small>مهمة نُونو إلى النجوم</small></div>
+  <div class="stats"><div class="pill">⭐ <span id="score">0</span></div><div class="pill">❤️ <span id="lives">3</span></div><div class="pill">⏱ <span id="time">60</span></div></div>
+</div>
+<div id="toast"></div>
+<button id="soundBtn" type="button">🔊 الصوت</button>
+<div class="pad" id="pad">
+  <button class="up" data-k="up" aria-label="أعلى">▲</button>
+  <button class="left" data-k="left" aria-label="يسار">◀</button>
+  <button class="down" data-k="down" aria-label="أسفل">▼</button>
+  <button class="right" data-k="right" aria-label="يمين">▶</button>
+</div>
+
+<section class="overlay" id="home">
+  <div class="card">
+    <div style="font-size:64px;line-height:1">🐙🚀</div>
+    <h1>مهمة نُونو<br>إلى <span class="gold">النجوم</span> ⭐</h1>
+    <p class="sub">لعبة ثلاثية الأبعاد مجانية للأطفال من <b>ColorNest</b>.<br>قُد مركبة نُونو في الفضاء، اجمع أكبر عدد من النجوم الذهبية في ٦٠ ثانية، وتفادَ الكويكبات!</p>
+    <div class="how"><span>⌨️ الأسهم أو WASD</span><span>👆 اسحب بإصبعك</span><span>⭐ نجمة = ١٠ نقاط</span><span>☄️ كويكب = قلب أقل</span></div>
+    <button class="big" id="startBtn" type="button">▶ ابدأ المهمة</button>
+    <a class="store" href="https://www.getly.store/product/first-steps-in-the-letter-forest-with-nunu-bilingual-arabic-english-letters-acti" target="_blank" rel="noopener">📚 أحببت نُونو؟ اكتشف «أول خطوة في غابة الحروف» في متجر ColorNest</a>
+    <p class="fine">بلا تسجيل، بلا إعلانات، وبلا جمع أي بيانات. لعبة هدية من ColorNest للأطفال والأمهات والمعلمات.</p>
+  </div>
+</section>
+
+<section class="overlay hide" id="end">
+  <div class="card">
+    <div style="font-size:60px;line-height:1">🏆</div>
+    <h1 id="endTitle">أحسنت يا بطل!</h1>
+    <div class="stars-big" id="endStars">⭐⭐⭐</div>
+    <p class="sub" id="endText"></p>
+    <button class="big" id="againBtn" type="button">🔁 العب مرة أخرى</button>
+    <a class="store" href="https://www.getly.store/product/first-steps-in-the-letter-forest-with-nunu-bilingual-arabic-english-letters-acti" target="_blank" rel="noopener">📚 تابع مغامرات نُونو في «أول خطوة في غابة الحروف» — ColorNest</a>
+    <p class="fine">شارك اللعبة مع صديق يحب الفضاء والنجوم 🌌</p>
+  </div>
+</section>
+
+<script>
+const canvas=document.getElementById('game');
+const engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true});
+const scene=new BABYLON.Scene(engine);
+scene.clearColor=new BABYLON.Color4(0.02,0.03,0.13,1);
+scene.fogMode=BABYLON.Scene.FOGMODE_EXP2; scene.fogDensity=0.012;
+scene.fogColor=new BABYLON.Color3(0.03,0.04,0.16);
+const camera=new BABYLON.ArcRotateCamera('cam',-Math.PI/2,1.18,17,new BABYLON.Vector3(0,1.2,6),scene);
+camera.lowerRadiusLimit=camera.upperRadiusLimit=17;
+const hemi=new BABYLON.HemisphericLight('h',new BABYLON.Vector3(0,1,0),scene); hemi.intensity=0.95;
+const sun=new BABYLON.DirectionalLight('s',new BABYLON.Vector3(-0.4,-1,0.6),scene); sun.intensity=1.1;
+const glow=new BABYLON.GlowLayer('glow',scene); glow.intensity=0.75;
+
+function mat(name,r,g,b,em){const m=new BABYLON.StandardMaterial(name,scene);m.diffuseColor=new BABYLON.Color3(r,g,b);if(em)m.emissiveColor=new BABYLON.Color3(em[0],em[1],em[2]);m.specularColor=new BABYLON.Color3(0.25,0.25,0.3);return m;}
+
+// Starfield + planets (original procedural assets)
+const starMat=mat('starfield',1,1,1,[0.9,0.9,1]);
+for(let i=0;i<420;i++){
+  const s=BABYLON.MeshBuilder.CreateSphere('sf'+i,{diameter:Math.random()*0.22+0.06,segments:6},scene);
+  const a=Math.random()*Math.PI*2, rad=16+Math.random()*46;
+  s.position.set(Math.cos(a)*rad,(Math.random()-0.35)*34,Math.sin(a)*rad+30);
+  s.material=starMat;
+}
+const planetCols=[[0.95,0.55,0.35],[0.35,0.75,0.95],[0.75,0.5,0.95],[0.45,0.9,0.6],[0.98,0.8,0.4]];
+const planets=[];
+for(let i=0;i<7;i++){
+  const p=BABYLON.MeshBuilder.CreateSphere('planet'+i,{diameter:2.2+Math.random()*2.6,segments:24},scene);
+  const c=planetCols[i%planetCols.length];
+  p.material=mat('pm'+i,c[0],c[1],c[2],[c[0]*0.18,c[1]*0.18,c[2]*0.18]);
+  p.position.set((i%2?1:-1)*(9+Math.random()*7),2.5+Math.random()*6,26+i*17);
+  if(i%3===0){const ring=BABYLON.MeshBuilder.CreateTorus('ring'+i,{diameter:p.scaling.x*4.6,thickness:0.14,tessellation:40},scene);
+    ring.material=mat('rm'+i,1,0.85,0.5,[0.35,0.28,0.12]);ring.rotation.x=1.25;ring.parent=p;}
+  planets.push(p);
+}
+// Guide rails of light
+for(const x of[-5.4,5.4]){
+  const rail=BABYLON.MeshBuilder.CreateBox('rail'+x,{width:0.09,height:0.09,depth:150},scene);
+  rail.position.set(x,-2.6,70); rail.material=mat('railM'+x,0.3,0.85,0.9,[0.1,0.55,0.6]);
+}
+
+// Player: Nunu's rocket (body, nose, fins, window, flame, octopus head)
+const player=new BABYLON.TransformNode('player',scene);
+const body=BABYLON.MeshBuilder.CreateCylinder('body',{diameterTop:0.55,diameterBottom:1.15,height:2.5,tessellation:24},scene);
+body.rotation.x=Math.PI/2; body.material=mat('bodyM',0.98,0.98,1); body.parent=player;
+const nose=BABYLON.MeshBuilder.CreateSphere('nose',{diameter:0.62,segments:18},scene);
+nose.position.z=1.28; nose.material=mat('noseM',1,0.45,0.4,[0.3,0.08,0.06]); nose.parent=player;
+const win=BABYLON.MeshBuilder.CreateSphere('win',{diameter:0.72,segments:18},scene);
+win.position.set(0,0.34,0.42); win.material=mat('winM',0.45,0.85,1,[0.12,0.35,0.5]); win.parent=player;
+const head=BABYLON.MeshBuilder.CreateSphere('head',{diameter:0.58,segments:18},scene);
+head.position.set(0,0.38,0.42); head.material=mat('headM',0.25,0.6,1,[0.05,0.16,0.35]); head.parent=player;
+for(const sx of[-1,1])for(const sy of[-1,1]){
+  const eye=BABYLON.MeshBuilder.CreateSphere('eye',{diameter:0.11,segments:10},scene);
+  eye.position.set(sx*0.15,0.48,0.68); eye.material=mat('eyeM',0.05,0.05,0.12); eye.parent=player;
+}
+for(let i=0;i<3;i++){
+  const fin=BABYLON.MeshBuilder.CreateBox('fin'+i,{width:0.12,height:0.95,depth:0.8},scene);
+  const a=i/3*Math.PI*2;
+  fin.position.set(Math.cos(a)*0.62,Math.sin(a)*0.62,-1.05);
+  fin.rotation.z=a+Math.PI/2; fin.material=mat('finM',1,0.62,0.25,[0.3,0.15,0.04]); fin.parent=player;
+}
+const flame=BABYLON.MeshBuilder.CreateCylinder('flame',{diameterTop:0.05,diameterBottom:0.62,height:1.5,tessellation:16},scene);
+flame.rotation.x=Math.PI/2; flame.position.z=-2.0;
+flame.material=mat('flameM',1,0.65,0.2,[1,0.5,0.1]); flame.parent=player;
+const pLight=new BABYLON.PointLight('pl',new BABYLON.Vector3(0,0,-2),scene);
+pLight.diffuse=new BABYLON.Color3(1,0.7,0.35); pLight.intensity=1.4; pLight.parent=player;
+player.position.set(0,0.6,0);
+
+// Collectible stars (extruded star shape) + asteroids
+function starMesh(name){
+  const pts=[];for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2,r=i%2?0.34:0.78;pts.push(new BABYLON.Vector3(Math.cos(a)*r,Math.sin(a)*r,0));}
+  const m=BABYLON.MeshBuilder.ExtrudePolygon(name,{shape:pts,depth:0.28},scene);
+  m.material=mat(name+'M',1,0.82,0.25,[0.85,0.6,0.08]); return m;
+}
+const items=[];
+function spawn(kind,z){
+  let m;
+  if(kind==='star'){m=starMesh('star'+Math.random());}
+  else{m=BABYLON.MeshBuilder.CreateIcoSphere('rock'+Math.random(),{radius:0.72+Math.random()*0.4,subdivisions:1,flat:true},scene);
+    m.material=mat('rockM'+Math.random(),0.45,0.38,0.34);}
+  m.position.set((Math.random()*2-1)*4.4,(Math.random()*2-1)*2.6+0.6,z);
+  items.push({m,kind,spin:(Math.random()-0.5)*2.4,hit:false});
+}
+for(let i=0;i<26;i++) spawn(i%3===2?'rock':'star',14+i*5.2);
+
+// Game state
+let playing=false,score=0,lives=3,timeLeft=60,speed=15,invuln=0,elapsed=0;
+const keys={};let dragTarget=null;
+const $=id=>document.getElementById(id);
+function hud(){$('score').textContent=score;$('lives').textContent=lives;$('time').textContent=Math.max(0,Math.ceil(timeLeft));}
+let toastT=null;
+function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity=0,900);}
+
+// Optional sound (WebAudio, off until first tap creates context)
+let audioOn=true,actx=null;
+function beep(f,d,type){if(!audioOn)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();
+  const o=actx.createOscillator(),g=actx.createGain();o.type=type||'sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0.14,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+d);
+  o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){}}
+$('soundBtn').onclick=()=>{audioOn=!audioOn;$('soundBtn').textContent=audioOn?'🔊 الصوت':'🔇 صامت';if(audioOn)beep(880,0.15);};
+
+function reset(){
+  score=0;lives=3;timeLeft=60;speed=15;invuln=0;elapsed=0;
+  player.position.set(0,0.6,0);player.rotation.set(0,0,0);
+  items.forEach((it,i)=>{it.hit=false;it.m.setEnabled(true);
+    it.m.position.set((Math.random()*2-1)*4.4,(Math.random()*2-1)*2.6+0.6,14+i*5.2);});
+  hud();
+}
+function start(){reset();playing=true;$('home').classList.add('hide');$('end').classList.add('hide');beep(660,0.18);setTimeout(()=>beep(990,0.22),140);toast('انطلق يا نُونو! 🚀');}
+function finish(){
+  playing=false;
+  const stars=score>=260?3:score>=150?2:score>=60?1:0;
+  $('endStars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  $('endTitle').textContent=lives<=0?'انتهت القلوب! 💙':stars===3?'بطل النجوم الأسطوري! 🌟':'أحسنت يا بطل! 🎉';
+  $('endText').innerHTML='جمعت <b>'+score+'</b> نقطة في مهمة نُونو إلى النجوم.<br>'+(stars===3?'مذهل! نُونو فخور بك جداً 🐙':stars>=1?'محاولة رائعة! هل تجمع نجوماً أكثر هذه المرة؟':'لا بأس يا بطل، النجوم بانتظارك في المحاولة التالية!');
+  $('end').classList.remove('hide');
+  [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.25),i*160));
+}
+$('startBtn').onclick=start;$('againBtn').onclick=start;
+
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();
+  if((e.key==='Enter'||e.key===' ')&&!playing)start();});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('.pad button').forEach(b=>{
+  const k=b.dataset.k;
+  const on=e=>{e.preventDefault();keys[k]=true;},off=e=>{e.preventDefault();keys[k]=false;};
+  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);
+  b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);
+});
+let dragging=false,lastX=0,lastY=0;
+canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;});
+addEventListener('pointermove',e=>{if(!dragging||!playing)return;
+  player.position.x=BABYLON.Scalar.Clamp(player.position.x-(e.clientX-lastX)*0.02,-4.6,4.6);
+  player.position.y=BABYLON.Scalar.Clamp(player.position.y-(e.clientY-lastY)*0.02,-2.2,3.4);
+  lastX=e.clientX;lastY=e.clientY;});
+addEventListener('pointerup',()=>dragging=false);
+
+let last=performance.now();
+engine.runRenderLoop(()=>{
+  const now=performance.now();let dt=Math.min(0.05,(now-last)/1000);last=now;
+  const t=now/1000;
+  flame.scaling.z=1+Math.sin(t*26)*0.28; flame.scaling.x=flame.scaling.y=1+Math.sin(t*31)*0.12;
+  planets.forEach((p,i)=>{p.rotation.y+=dt*0.12*(i%2?1:-1);});
+  if(playing){
+    elapsed+=dt;timeLeft-=dt;speed=15+elapsed*0.22;invuln=Math.max(0,invuln-dt);
+    const mv=9*dt;let tiltZ=0,tiltX=0;
+    if(keys['arrowleft']||keys['a']||keys['left']){player.position.x+=mv;tiltZ=0.45;}
+    if(keys['arrowright']||keys['d']||keys['right']){player.position.x-=mv;tiltZ=-0.45;}
+    if(keys['arrowup']||keys['w']||keys['up']){player.position.y+=mv;tiltX=-0.3;}
+    if(keys['arrowdown']||keys['s']||keys['down']){player.position.y-=mv;tiltX=0.3;}
+    player.position.x=BABYLON.Scalar.Clamp(player.position.x,-4.6,4.6);
+    player.position.y=BABYLON.Scalar.Clamp(player.position.y,-2.2,3.4);
+    player.rotation.z+=(tiltZ-player.rotation.z)*Math.min(1,dt*8);
+    player.rotation.x+=(tiltX-player.rotation.x)*Math.min(1,dt*8);
+    player.position.y+=Math.sin(t*3.2)*0.0035;
+    player.setEnabled(invuln<=0||Math.floor(t*10)%2===0);
+    for(const it of items){
+      it.m.position.z-=speed*dt;
+      it.m.rotation.y+=it.spin*dt; if(it.kind==='rock')it.m.rotation.x+=it.spin*0.7*dt;
+      if(it.m.position.z<-6){ // recycle ahead
+        it.hit=false;it.m.setEnabled(true);
+        it.m.position.set((Math.random()*2-1)*4.4,(Math.random()*2-1)*2.6+0.6,120+Math.random()*18);
+      }
+      if(!it.hit&&Math.abs(it.m.position.z-player.position.z)<1.15){
+        const dx=it.m.position.x-player.position.x,dy=it.m.position.y-player.position.y;
+        if(dx*dx+dy*dy<1.35){
+          it.hit=true;it.m.setEnabled(false);
+          if(it.kind==='star'){score+=10;beep(1180+Math.random()*300,0.14);toast('⭐ +١٠');}
+          else if(invuln<=0){lives--;invuln=1.6;beep(180,0.35,'sawtooth');toast('☄️ آخ! تفادَ الكويكبات');if(lives<=0){hud();finish();}}
+          hud();
+        }
+      }
+    }
+    hud();
+    if(timeLeft<=0)finish();
+  }else{
+    // gentle idle drift behind overlays
+    player.position.y=0.6+Math.sin(t*1.6)*0.22;player.rotation.z=Math.sin(t*0.9)*0.12;
+    for(const it of items){it.m.rotation.y+=it.spin*dt*0.5;}
+  }
+  camera.target.x=player.position.x*0.35;camera.target.y=1.2+player.position.y*0.25;
+  scene.render();
+});
+addEventListener('resize',()=>engine.resize());
+hud();
+</script>
+</body>
+</html>
