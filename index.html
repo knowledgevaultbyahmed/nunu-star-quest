@@ -217,7 +217,7 @@ document.querySelectorAll('.pad button').forEach(b=>{
 let dragging=false,lastX=0,lastY=0;
 canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;});
 addEventListener('pointermove',e=>{if(!dragging||!playing)return;
-  player.position.x=BABYLON.Scalar.Clamp(player.position.x-(e.clientX-lastX)*0.02,-4.6,4.6);
+  player.position.x=BABYLON.Scalar.Clamp(player.position.x+(e.clientX-lastX)*0.02,-4.6,4.6);
   player.position.y=BABYLON.Scalar.Clamp(player.position.y-(e.clientY-lastY)*0.02,-2.2,3.4);
   lastX=e.clientX;lastY=e.clientY;});
 addEventListener('pointerup',()=>dragging=false);
@@ -231,8 +231,8 @@ engine.runRenderLoop(()=>{
   if(playing){
     elapsed+=dt;timeLeft-=dt;speed=15+elapsed*0.22;invuln=Math.max(0,invuln-dt);
     const mv=9*dt;let tiltZ=0,tiltX=0;
-    if(keys['arrowleft']||keys['a']||keys['left']){player.position.x+=mv;tiltZ=0.45;}
-    if(keys['arrowright']||keys['d']||keys['right']){player.position.x-=mv;tiltZ=-0.45;}
+    if(keys['arrowleft']||keys['a']||keys['left']){player.position.x-=mv;tiltZ=-0.45;}
+    if(keys['arrowright']||keys['d']||keys['right']){player.position.x+=mv;tiltZ=0.45;}
     if(keys['arrowup']||keys['w']||keys['up']){player.position.y+=mv;tiltX=-0.3;}
     if(keys['arrowdown']||keys['s']||keys['down']){player.position.y-=mv;tiltX=0.3;}
     player.position.x=BABYLON.Scalar.Clamp(player.position.x,-4.6,4.6);
